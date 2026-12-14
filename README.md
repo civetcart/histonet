@@ -1,7 +1,5 @@
 # HISTONET
 
-**Histone-based Temporal Network Analysis**
-
 Code and results for the thesis _HISTONET: A Machine Learning Framework for Classifying Hub Gene Dynamics in Drosophila melanogaster using Temporal Histone Mark Profiles_.
 
 We ask one question: can histone marks predict whether a gene stays a 3D chromatin hub across early development? We build a Hi-C contact network for each of four embryonic stages, call hub genes in each stage, and label every hub gene as **Stable** (hub in 3–4 stages) or **Transient** (hub in 1–2 stages). Then we train Random Forest and XGBoost models to predict that label from histone ChIP-seq signal alone.
@@ -28,7 +26,7 @@ Run the notebooks in order. Each one reads the previous step's file from `data/p
 | Hi-C bin size            | 10 kb                                                          |
 | Minimum contact distance | 500 kb                                                         |
 | Histone marks            | H3, H3K4me1, H3K4me3, H3K9ac, H3K18ac, H3K27ac, H4K5ac, H4K8ac |
-| TSS window               | ±1 kb                                                          |
+| TSS window               | ±10 kb                                                          |
 | Hub cutoff               | top 20% centrality, per chromosome, per stage                  |
 | Labels                   | Stable = hub in 3–4 stages, Transient = hub in 1–2 stages      |
 | Train / test split       | 80 / 20, stratified, seed 42                                   |
@@ -45,26 +43,33 @@ Modeling table: 4,509 genes (2,865 Stable, 1,644 Transient).
 
 | Model         | ROC-AUC | Balanced accuracy | Macro F1 |
 | ------------- | ------- | ----------------- | -------- |
-| Random Forest | 0.708   | 0.605             | 0.603    |
-| XGBoost       | 0.680   | 0.602             | 0.603    |
+| Random Forest | 0.851   | 0.730             | 0.743    |
+| XGBoost       | 0.846   | 0.767             | 0.775    |
 
 **5-fold stratified CV** — `results/results_cv.csv`
 
 | Model         | ROC-AUC       | Balanced accuracy | Macro F1      |
 | ------------- | ------------- | ----------------- | ------------- |
-| Random Forest | 0.702 ± 0.018 | 0.597 ± 0.010     | 0.592 ± 0.012 |
-| XGBoost       | 0.691 ± 0.031 | 0.618 ± 0.025     | 0.621 ± 0.028 |
+| Random Forest | 0.868 ± 0.014 | 0.750 ± 0.012     | 0.764 ± 0.012 |
+| XGBoost       | 0.851 ± 0.015 | 0.764 ± 0.009     | 0.772 ± 0.008 |
+
+**Baseline significance tests (902 test genes, majority-class baseline 63.5%)** — `results/baseline_tests.csv`
+
+| Model         | Accuracy (95% CI)     | Binomial p | Mann-Whitney p |
+| ------------- | --------------------- | ---------- | -------------- |
+| Random Forest | 0.783 (0.754 – 0.809) | 7.60e-22   | 2.59e-69       |
+| XGBoost       | 0.799 (0.772 – 0.825) | 6.29e-27   | 1.34e-67       |
 
 **Hub cutoff sensitivity (Random Forest, 5-fold CV)** — `results/hub_cutoff_sensitivity.csv`
 
 | Cutoff | Genes | % Stable | ROC-AUC | Balanced accuracy |
 | ------ | ----- | -------- | ------- | ----------------- |
-| 0.80   | 4,509 | 63.5     | 0.702   | 0.597             |
-| 0.85   | 3,592 | 57.8     | 0.662   | 0.599             |
-| 0.90   | 2,545 | 51.0     | 0.671   | 0.618             |
-| 0.95   | 1,385 | 44.6     | 0.712   | 0.635             |
+| 0.80   | 4,509 | 63.5     | 0.868   | 0.750             |
+| 0.85   | 3,592 | 57.8     | 0.866   | 0.764             |
+| 0.90   | 2,545 | 51.0     | 0.864   | 0.786             |
+| 0.95   | 1,385 | 44.6     | 0.896   | 0.814             |
 
-**Top features (SHAP).** Both models rank late-stage active marks highest. H4K8ac at C14E is first for both, followed by H3K4me3 (C14E, C14L), H3K9ac (C14L) and H3K18ac / H3K27ac (C14E). Full rankings are in `results/figures/shap/`.
+**Top features (SHAP).** `H3K4me3_C14L` ranks first for both models. Across all 32 features, SHAP rankings show moderate agreement (Spearman ρ = 0.388, p = 0.028; `results/shap_rank_agreement.csv`), with 4 shared features in the top 10 (`H3K4me3_C14L`, `H3K4me3_C14E`, `H3_C14L`, `H3K4me3_C9-13`). Random Forest also highlights `H4K8ac_C14E`, `H3K27ac_C14L`, and `H3K4me1_C14E`, while XGBoost highlights `H3_C1-8`, `H3K18ac_C14E`, and `H3K18ac_C9-13`. Full rankings are in `results/figures/shap/`.
 
 ## Repository structure
 
@@ -84,6 +89,8 @@ histonet/
 │   │   └── shap/            # SHAP bar plots + importance tables
 │   ├── results.csv          # hold-out metrics
 │   ├── results_cv.csv       # 5-fold CV metrics
+│   ├── baseline_tests.csv   # binomial & Mann-Whitney tests vs baseline
+│   ├── shap_rank_agreement.csv
 │   └── hub_cutoff_sensitivity.csv
 ├── requirements.txt
 └── README.md

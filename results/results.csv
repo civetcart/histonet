@@ -1,3 +1,3 @@
 model,roc_auc,balanced_accuracy,f1_macro,best_params
-RANDOM FOREST,0.7081218139478138,0.6047969148670942,0.6026219712040488,"{'min_samples_split': 5, 'max_depth': 12, 'class_weight': 'balanced'}"
-XGBOOST,0.6800129431297974,0.6022878573285168,0.603326584372891,"{'scale_pos_weight': 1, 'max_depth': 5, 'learning_rate': 0.2}"
+RANDOM FOREST,0.8507932971562246,0.7299553886386905,0.7431424055046725,"{'min_samples_split': 5, 'max_depth': None, 'class_weight': 'balanced'}"
+XGBOOST,0.8462897245341269,0.766989183999321,0.7753004146830558,"{'scale_pos_weight': 1, 'max_depth': 5, 'learning_rate': 0.2}"
